@@ -39,16 +39,17 @@ class GMail():
 #        print(self.creds.to_json())
         self.service = build('gmail', 'v1', credentials=self.creds)
 
-    def SendMessage(self, user_id, message):
+    def SendMessage(self, user_id, message, raise_errors=False):
         """Send an email message.
 
         Args:
           user_id: User's email address. The special value "me"
           can be used to indicate the authenticated user.
           message: Message to be sent.
+          raise_errors: Re-raise HttpError instead of returning None.
 
         Returns:
-          Sent Message.
+          Sent Message, or None on error when raise_errors is False.
         """
         try:
             message = (self.service.users().messages().send(userId=user_id, body=message)
@@ -57,6 +58,8 @@ class GMail():
             return message
         except HttpError as error:
             print('An error occurred: {}'.format(error))
+            if raise_errors:
+                raise
 
     def CreateMessage(self, sender, to, subject, message_text):
         """Create a message for an email.
